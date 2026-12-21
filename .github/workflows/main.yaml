@@ -60,9 +60,29 @@ jobs:
         run: mvn clean package -DskipTests
       - name: Revisar la calidad con Sonarqube
         run: mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.qualitygate.wait=true -Dsonar.login=admin -Dsonar.password=admin
+  stage:
+    needs: qa
+    runs-on: ubuntu-latest
+    if: github.ref=='refs/heads/master'
+    environment:
+      name: Preproduccion
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    steps:
+      - name: Descargar artefacto del trabajo build
+        uses: actions/download-artifact@v4
+        with:
+          name: moviecards-java
+      - name: Desplegar en Azure Web App
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: "moviecards-pre-gomez"
+          slot-name: "Production"
+          package: "*.jar"
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_PRE }}
   deploy:
     runs-on: ubuntu-latest
-    needs: qa
+    needs: stage
     if: github.ref=='refs/heads/master'
     steps:
       - name: Aprobación manual
