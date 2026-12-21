@@ -23,6 +23,11 @@ import java.util.List;
 @Controller
 public class MovieController {
 
+    private static final String ATTR_MOVIE = "movie";
+    private static final String ATTR_TITLE = "title";
+    private static final String ATTR_MESSAGE = "message";
+    private static final String VIEW_MOVIE_FORM = "movies/form";
+
     private final MovieService movieService;
 
     public MovieController(MovieService movieService) {
@@ -37,38 +42,38 @@ public class MovieController {
 
     @GetMapping("movies/new")
     public String newMovie(Model model) {
-        model.addAttribute("movie", new Movie());
-        model.addAttribute("title", Messages.NEW_MOVIE_TITLE);
-        return "movies/form";
+        model.addAttribute(ATTR_MOVIE, new Movie());
+        model.addAttribute(ATTR_TITLE, Messages.NEW_MOVIE_TITLE);
+        return VIEW_MOVIE_FORM;
     }
 
     @PostMapping("saveMovie")
     public String saveMovie(@ModelAttribute Movie movie, BindingResult result, Model model) {
         if (result.hasErrors()) {
-            return "movies/form";
+            return VIEW_MOVIE_FORM;
         }
         Movie movieSaved = movieService.save(movie);
         if (movieSaved.getId() != null) {
-            model.addAttribute("message", Messages.UPDATED_MOVIE_SUCCESS);
+            model.addAttribute(ATTR_MESSAGE, Messages.UPDATED_MOVIE_SUCCESS);
         } else {
-            model.addAttribute("message", Messages.SAVED_MOVIE_SUCCESS);
+            model.addAttribute(ATTR_MESSAGE, Messages.SAVED_MOVIE_SUCCESS);
         }
 
-        model.addAttribute("movie", movieSaved);
-        model.addAttribute("title", Messages.EDIT_MOVIE_TITLE);
-        return "movies/form";
+        model.addAttribute(ATTR_MOVIE, movieSaved);
+        model.addAttribute(ATTR_TITLE, Messages.EDIT_MOVIE_TITLE);
+        return VIEW_MOVIE_FORM;
     }
 
     @GetMapping("editMovie/{movieId}")
     public String editMovie(@PathVariable Integer movieId, Model model) {
         Movie movie = movieService.getMovieById(movieId);
         List<Actor> actors = movie.getActors();
-        model.addAttribute("movie", movie);
+        model.addAttribute(ATTR_MOVIE, movie);
         model.addAttribute("actors", actors);
 
-        model.addAttribute("title", Messages.EDIT_MOVIE_TITLE);
+        model.addAttribute(ATTR_TITLE, Messages.EDIT_MOVIE_TITLE);
 
-        return "movies/form";
+        return VIEW_MOVIE_FORM;
     }
 
 
