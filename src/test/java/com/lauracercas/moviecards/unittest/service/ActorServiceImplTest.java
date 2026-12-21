@@ -10,10 +10,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -93,6 +95,19 @@ class ActorServiceImplTest {
 
         verify(template).put(anyString(), eq(actor));
         assertEquals(5, result.getId());
+    }
+
+    @Test
+    public void shouldSendDeathDateToServiceWhenCreatingActor() {
+        Date deathDate = new Date(1407715200000L);
+        Actor actor = new Actor();
+        actor.setName("Robin Williams");
+        actor.setDeathDate(deathDate);
+
+        sut.save(actor);
+
+        verify(template).postForObject(anyString(),
+                argThat((Actor a) -> deathDate.equals(a.getDeathDate())), eq(String.class));
     }
 
 }

@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -83,6 +84,26 @@ class ActorControllerTest {
         verify(model).addAttribute("actor", actor);
         verify(model).addAttribute("title", Messages.EDIT_ACTOR_TITLE);
         verify(model).addAttribute("message", Messages.SAVED_ACTOR_SUCCESS);
+    }
+
+    @Test
+    public void shouldSaveDeceasedActorKeepingDeathDate() {
+        Date deathDate = new Date(1407715200000L);
+        Actor actor = new Actor();
+        actor.setName("Robin Williams");
+        actor.setDeathDate(deathDate);
+        BindingResult result = mock(BindingResult.class);
+        when(result.hasErrors()).thenReturn(false);
+
+        when(actorServiceMock.save(any(Actor.class))).thenReturn(actor);
+
+        String viewName = controller.saveActor(actor, result, model);
+
+        assertEquals("actors/form", viewName);
+
+        verify(actorServiceMock).save(argThat(a -> deathDate.equals(a.getDeathDate())));
+        verify(model).addAttribute("actor", actor);
+        assertEquals(deathDate, actor.getDeathDate());
     }
 
     @Test

@@ -10,8 +10,11 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 
+import java.util.List;
+
 import static com.lauracercas.moviecards.util.Messages.NEW_ACTOR_TITLE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -47,8 +50,21 @@ public class ActorE2ETest {
 
         assertTrue(driver.findElement(By.id("name")).isDisplayed());
         assertTrue(driver.findElement(By.id("birthDate")).isDisplayed());
+        assertTrue(driver.findElement(By.id("deathDate")).isDisplayed());
         assertTrue(driver.findElement(By.id("country")).isDisplayed());
 
+    }
+
+    @Test
+    public void testDeathDateFieldIsOptionalDate() {
+        driver.get("http://localhost:8089/actors/new");
+
+        WebElement deathDate = driver.findElement(By.id("deathDate"));
+        assertEquals("date", deathDate.getAttribute("type"));
+        assertNull(deathDate.getAttribute("required"));
+
+        WebElement label = driver.findElement(By.cssSelector("label[for='deathDate']"));
+        assertEquals("Fecha fallecimiento", label.getText());
     }
 
     @Test
@@ -70,11 +86,14 @@ public class ActorE2ETest {
         assertTrue(thead.isDisplayed());
 
         WebElement headerRow = thead.findElement(By.tagName("tr"));
-        assertEquals("Identificador", headerRow.findElements(By.tagName("th")).get(0).getText());
-        assertEquals("Nombre", headerRow.findElements(By.tagName("th")).get(1).getText());
-        assertEquals("Fecha Nacimiento", headerRow.findElements(By.tagName("th")).get(2).getText());
-        assertEquals("Pais", headerRow.findElements(By.tagName("th")).get(3).getText());
-        assertEquals("Editar", headerRow.findElements(By.tagName("th")).get(4).getText());
+        List<WebElement> headers = headerRow.findElements(By.tagName("th"));
+        assertEquals(6, headers.size());
+        assertEquals("Identificador", headers.get(0).getText());
+        assertEquals("Nombre", headers.get(1).getText());
+        assertEquals("Fecha Nacimiento", headers.get(2).getText());
+        assertEquals("Fecha Fallecimiento", headers.get(3).getText());
+        assertEquals("Pais", headers.get(4).getText());
+        assertEquals("Editar", headers.get(5).getText());
 
     }
 

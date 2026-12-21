@@ -5,6 +5,7 @@ import com.lauracercas.moviecards.repositories.ActorJPA;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.Date;
 import java.util.Optional;
@@ -21,6 +22,9 @@ public class ActorJPAIT {
 
     @Autowired
     private ActorJPA actorJPA;
+
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
     public void testSaveActor() {
@@ -50,5 +54,43 @@ public class ActorJPAIT {
 
         assertTrue(foundActor.isPresent());
         assertEquals(savedActor, foundActor.get());
+    }
+
+    @Test
+    public void testSaveDeceasedActorPersistsDeathDate() {
+        Date deathDate = new Date(1407715200000L);
+        Actor actor = new Actor();
+        actor.setName("Robin Williams");
+        actor.setBirthDate(new Date(-582163200000L));
+        actor.setDeathDate(deathDate);
+        actor.setCountry("Estados Unidos");
+
+        Actor savedActor = actorJPA.save(actor);
+        // Escribe en la base de datos y vacía la caché de JPA para leer el dato real de H2
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<Actor> foundActor = actorJPA.findById(savedActor.getId());
+
+        assertTrue(foundActor.isPresent());
+        assertNotNull(foundActor.get().getDeathDate());
+        assertEquals(deathDate.getTime(), foundActor.get().getDeathDate().getTime());
+    }
+
+    @Test
+    public void testSaveLivingActorWithoutDeathDate() {
+        Actor actor = new Actor();
+        actor.setName("Tom Hanks");
+        actor.setBirthDate(new Date(-425433600000L));
+        actor.setCountry("Estados Unidos");
+
+        Actor savedActor = actorJPA.save(actor);
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<Actor> foundActor = actorJPA.findById(savedActor.getId());
+
+        assertTrue(foundActor.isPresent());
+        assertNull(foundActor.get().getDeathDate());
     }
 }
