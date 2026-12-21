@@ -11,6 +11,7 @@ jobs:
         with:
           java-version: "11"
           distribution: temurin
+          cache: maven
       - name: Construir con Maven
         run: mvn clean package -DskipTests
       - name: Guardar paquete generado para el trabajo de despliegue
