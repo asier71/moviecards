@@ -76,7 +76,7 @@ jobs:
           node-version: 22
       - name: Instalar Copilot CLI
         run: |
-          npm install -g @github/copilot
+          npm install -g @github/copilot@1.0.129
           copilot --version
       - name: Revisar el último commit con Copilot
         env:
