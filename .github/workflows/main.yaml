@@ -59,6 +59,39 @@ jobs:
         run: mvn clean package -DskipTests
       - name: Revisar la calidad con Sonarqube
         run: mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.qualitygate.wait=true -Dsonar.login=admin -Dsonar.password=admin
+  ia-revision:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar Copilot CLI
+        run: |
+          npm install -g @github/copilot@1.0.129
+          copilot --version
+      - name: Revisar el último commit con Copilot
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+        run: >
+          copilot -p "Revisa los cambios del último commit de este repositorio con git show HEAD.
+          Es una aplicación web Java 11 con Spring Boot, Thymeleaf y Maven.
+          Escribe en español, en el fichero revision-ia.md, un informe breve en Markdown con tres apartados:
+          1) resumen de los cambios, 2) posibles errores o riesgos, 3) pruebas que convendría añadir.
+          No modifiques ningún otro fichero."
+          --allow-tool='shell(git:*)' --allow-tool=write --no-ask-user
+      - name: Publicar el informe en el resumen de la ejecución
+        if: always()
+        run: |
+          if [ -f revision-ia.md ]; then cat revision-ia.md >> "$GITHUB_STEP_SUMMARY"; else echo "Copilot no generó el informe" >> "$GITHUB_STEP_SUMMARY"; fi
   stage:
     needs: qa
     runs-on: ubuntu-latest
